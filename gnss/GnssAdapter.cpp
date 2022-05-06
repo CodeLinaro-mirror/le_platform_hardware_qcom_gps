@@ -324,6 +324,10 @@ GnssAdapter::convertLocation(Location& out, const UlpLocation& ulpLocation,
         out.bearingAccuracy = locationExtended.bearing_unc;
     }
     out.timestamp = ulpLocation.gpsLocation.timestamp;
+    if (GPS_LOCATION_EXTENDED_HAS_TIME_UNC & locationExtended.flags) {
+        out.flags |= LOCATION_HAS_TIME_UNC_BIT;
+        out.timeUncMs = locationExtended.timeUncMs;
+    }
     if (LOC_POS_TECH_MASK_SATELLITE & locationExtended.tech_mask) {
         out.techMask |= LOCATION_TECHNOLOGY_GNSS_BIT;
     }
@@ -664,11 +668,6 @@ GnssAdapter::convertLocationInfo(GnssLocationInfoNotification& out,
     if (GPS_LOCATION_EXTENDED_HAS_LEAP_SECONDS & locationExtended.flags) {
         out.flags |= GNSS_LOCATION_INFO_LEAP_SECONDS_BIT;
         out.leapSeconds = locationExtended.leapSeconds;
-    }
-
-    if (GPS_LOCATION_EXTENDED_HAS_TIME_UNC & locationExtended.flags) {
-        out.flags |= GNSS_LOCATION_INFO_TIME_UNC_BIT;
-        out.timeUncMs = locationExtended.timeUncMs;
     }
 
     if (GPS_LOCATION_EXTENDED_HAS_CALIBRATION_CONFIDENCE & locationExtended.flags) {
@@ -2535,6 +2534,9 @@ GnssAdapter::updateClientsEventMask()
             mask |= LOC_API_ADAPTER_BIT_NMEA_1HZ_REPORT;
             updateNmeaMask(mNmeaMask | LOC_NMEA_MASK_DEBUG_V02);
         }
+        if (it->second.gnssDcReportCb != nullptr) {
+            mask |= LOC_API_ADAPTER_BIT_DISASTER_CRISIS_REPORT;
+        }
     }
 
     /*
@@ -2821,7 +2823,7 @@ GnssAdapter::hasCallbacksToStartTracking(LocationAPI* client)
         if (it->second.trackingCb || it->second.gnssLocationInfoCb ||
                 it->second.engineLocationsInfoCb || it->second.gnssMeasurementsCb ||
                 it->second.gnssNHzMeasurementsCb || it->second.gnssDataCb ||
-                it->second.gnssSvCb || it->second.gnssNmeaCb) {
+                it->second.gnssSvCb || it->second.gnssNmeaCb || it->second.gnssDcReportCb) {
             allowed = true;
         } else {
             LOC_LOGi("missing right callback to start tracking")
@@ -4457,6 +4459,29 @@ GnssAdapter::reportLocationSystemInfo(const LocationSystemInfo & locationSystemI
             }
         }
     }
+}
+
+void
+GnssAdapter::reportDcMessage(const GnssDcReportInfo& dcReport) {
+    LOC_LOGv("received dc report message");
+        struct MsgDcReport : public LocMsg {
+        GnssAdapter& mAdapter;
+        GnssDcReportInfo mDcReport;
+        inline MsgDcReport(GnssAdapter& adapter,
+                           const GnssDcReportInfo& dcReport) :
+            LocMsg(),
+            mAdapter(adapter),
+            mDcReport(dcReport) {}
+        inline virtual void proc() const {
+            for (auto it = mAdapter.mClientData.begin(); it != mAdapter.mClientData.end(); ++it) {
+                if (it->second.gnssDcReportCb != nullptr) {
+                    it->second.gnssDcReportCb(mDcReport);
+                }
+            }
+        }
+    };
+
+    sendMsg(new MsgDcReport(*this, dcReport));
 }
 
 static void* niThreadProc(void *args)
