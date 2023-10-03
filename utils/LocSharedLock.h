@@ -30,12 +30,9 @@
 #define __LOC_SHARED_LOCK__
 
 #include <stddef.h>
-#ifndef FEATURE_EXTERNAL_AP
-#include <cutils/atomic.h>
-#endif /* FEATURE_EXTERNAL_AP */
 #include <pthread.h>
 
-#ifdef FEATURE_EXTERNAL_AP
+#if defined (FEATURE_EXTERNAL_AP) || defined (LOC_QCLINUX_TARGET)
 #include <atomic>
 
 inline int32_t android_atomic_inc(volatile int32_t *addr)
@@ -49,7 +46,7 @@ inline int32_t android_atomic_dec(volatile int32_t *addr)
     volatile std::atomic_int_least32_t* a = (volatile std::atomic_int_least32_t*)addr;
     return std::atomic_fetch_sub_explicit(a, 1, std::memory_order_release);
 }
-#endif /* FEATURE_EXTERNAL_AP */
+#endif /* LOC_QCLINUX_TARGET || LOC_QCLINUX_TARGET */
 
 namespace loc_util {
 

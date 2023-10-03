@@ -16,8 +16,7 @@ ACLOCAL_AMFLAGS = -I m4
 
 requiredlibs = \
         ${LOCCORE_LIBS} \
-        $(GPSUTILS_LIBS) \
-        -llog
+        $(GPSUTILS_LIBS)
 
 h_sources = \
         GeofenceAdapter.h

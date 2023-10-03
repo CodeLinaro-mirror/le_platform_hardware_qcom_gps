@@ -29,7 +29,6 @@
 #define LOG_NDEBUG 0
 #define LOG_TAG "LocSvc_Ctx"
 
-#include <cutils/sched_policy.h>
 #include <unistd.h>
 #include <LocContext.h>
 #include <msg_q.h>

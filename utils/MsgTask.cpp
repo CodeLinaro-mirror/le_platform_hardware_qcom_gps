@@ -155,7 +155,11 @@ void MTRunnable::interrupt() {
 
 void MTRunnable::prerun() {
     // make sure we do not run in background scheduling group
-     set_sched_policy(gettid(), SP_FOREGROUND);
+    struct sched_param param = {0};
+    param.sched_priority = 2;
+    if (0 != sched_setscheduler(0, SCHED_FIFO, &param)) {
+        LOC_LOGe("Couldn't set SCHED_FIFO: %d", errno);
+    }
 }
 
 bool MTRunnable::run() {

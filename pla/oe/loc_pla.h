@@ -66,13 +66,10 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #define __LOC_PLA__
 
 #ifdef __cplusplus
-#ifndef FEATURE_EXTERNAL_AP
-#include <utils/SystemClock.h>
-#endif /* FEATURE_EXTERNAL_AP */
 #include <inttypes.h>
 #include <sys/time.h>
 #include <time.h>
-#if !defined(OPENWRT_BUILD) && !defined(OFF_TARGET)
+#ifndef OFF_TARGET
 #include <glib.h>
 #endif
 
@@ -96,13 +93,6 @@ inline int64_t elapsedRealtime() {
 extern "C" {
 #endif
 
-#ifndef FEATURE_EXTERNAL_AP
-#include <cutils/properties.h>
-#include <cutils/threads.h>
-#include <cutils/sched_policy.h>
-#else
-#define set_sched_policy(a, b)
-#endif /* FEATURE_EXTERNAL_AP */
 #include <pthread.h>
 #include <sys/time.h>
 #include <sys/types.h>
@@ -113,11 +103,15 @@ extern "C" {
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
+#ifdef LOC_QCLINUX_TARGET
+#include <properties.h>
+#endif
+
 #define MAX_COMMAND_STR_LEN (255)
 #define BOOT_KPI_FILE "/sys/kernel/boot_kpi/kpi_values"
 
 // OpenWrt Musl C library supports strlcpy/strlcat
-#if !defined(OPENWRT_BUILD) && !defined(OFF_TARGET)
+#ifndef OFF_TARGET
 #define strlcat g_strlcat
 #define strlcpy g_strlcpy
 #elif defined(OFF_TARGET)
@@ -145,9 +139,9 @@ extern "C" {
 
 extern char *program_invocation_short_name;
 
-#ifdef FEATURE_EXTERNAL_AP
 #define PROPERTY_VALUE_MAX 92
 
+#ifdef FEATURE_EXTERNAL_AP
 inline int property_get(const char* key, char* value, const char* default_value)
 {
     strlcpy(value, default_value, PROPERTY_VALUE_MAX - 1);

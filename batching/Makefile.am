@@ -10,8 +10,7 @@ ACLOCAL_AMFLAGS = -I m4
 
 requiredlibs = \
         $(GPSUTILS_LIBS) \
-        $(LOCCORE_LIBS) \
-        -llog
+        $(LOCCORE_LIBS)
 
 h_sources = \
     BatchingAdapter.h

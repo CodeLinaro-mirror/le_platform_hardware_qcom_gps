@@ -69,7 +69,6 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include <sys/un.h>
 #include <errno.h>
 #include <ctype.h>
-#include <cutils/properties.h>
 #include <math.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
