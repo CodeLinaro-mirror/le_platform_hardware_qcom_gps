@@ -79,6 +79,14 @@ fi
 
 AM_CONDITIONAL(USE_GLIB, test "x${with_glib}" = "xyes")
 
+AC_ARG_WITH([propertyvault],
+      AC_HELP_STRING([--with-propertyvault=@<:@dir@:>@],
+         [specify whether the target has support for property vault]),
+      [propertyvault=$withval],
+      propertyvault=no)
+
+AM_CONDITIONAL(HAS_PROPERTY_VAULT, test "x$propertyvault" == "xyes")
+
 AC_CONFIG_FILES([ \
         Makefile \
         gps-utils.pc

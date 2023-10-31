@@ -55,7 +55,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
 //default maximum log buffer size
 #define MAXIMUM_NUM_IN_LIST 50
 //file path of dumped log buffer
-#define LOG_BUFFER_FILE_PATH "/data/vendor/location/"
+#define LOG_BUFFER_FILE_PATH "/var/lib/location/"
 
 namespace loc_util {
 

@@ -2257,7 +2257,7 @@ typedef void (*LocAgpsCloseResultCb)(bool isSuccess, AGpsExtType agpsType, void*
 #define SOCKET_TO_LOCATION_HAL_DAEMON  "/dev/socket/loc_client/hal_daemon"
 
 #define SOCKET_LOC_CLIENT_DIR          "/dev/socket/loc_client/"
-#define EAP_LOC_CLIENT_DIR             "/data/vendor/location/extap_locclient/"
+#define EAP_LOC_CLIENT_DIR             "/var/lib/location/extap_locclient/"
 
 #define LOC_CLIENT_NAME_PREFIX         "toclient"
 // Please note that the socket name for all location hal daemon client need

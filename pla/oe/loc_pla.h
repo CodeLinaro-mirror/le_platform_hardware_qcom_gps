@@ -103,7 +103,7 @@ extern "C" {
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
-#ifdef LOC_QCLINUX_TARGET
+#ifdef LOC_QCLINUX_TARGET_PROP
 #include <properties.h>
 #endif
 
@@ -141,13 +141,13 @@ extern char *program_invocation_short_name;
 
 #define PROPERTY_VALUE_MAX 92
 
-#ifdef FEATURE_EXTERNAL_AP
+#ifndef LOC_QCLINUX_TARGET_PROP
 inline int property_get(const char* key, char* value, const char* default_value)
 {
     strlcpy(value, default_value, PROPERTY_VALUE_MAX - 1);
     return strlen(value);
 }
-#endif /* FEATURE_EXTERNAL_AP */
+#endif /* LOC_QCLINUX_TARGET_PROP */
 
 /*!
  * @brief Function for memory block copy

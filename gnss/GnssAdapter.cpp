@@ -6024,7 +6024,7 @@ GnssAdapter::invokeGnssEnergyConsumedCallback(uint64_t energyConsumedSinceFirstB
         FILE *fp = NULL;
 
         mBootReferenceEnergy = energyConsumedSinceFirstBoot;
-        if (NULL != (fp = fopen("/data/vendor/location/energy.conf", "a+b"))) {
+        if (NULL != (fp = fopen("/var/lib/location/energy.conf", "a+b"))) {
             rewind(fp);
             if (ElapsedRealtimeEstimator::getCurrentTime(currentTime, sinceBootTimeNanos)) {
                 LOC_LOGv("sinceBootTimeNanos: %" PRIu64 " ", sinceBootTimeNanos);
