@@ -88,16 +88,8 @@
 #define LOG_TAG "GPS_UTILS"
 #endif /* LOG_TAG */
 
-// LE targets with no logcat support
-#if defined(FEATURE_EXTERNAL_AP) || defined(USE_SYSLOG_LOGGING)
-#include <syslog.h>
-#define ALOGE(...) syslog(LOG_ERR,     "LOC_LOGE: " __VA_ARGS__);
-#define ALOGW(...) syslog(LOG_WARNING, "LOC_LOGW: " __VA_ARGS__);
-#define ALOGI(...) syslog(LOG_NOTICE,  "LOC_LOGI: " __VA_ARGS__);
-#define ALOGD(...) syslog(LOG_DEBUG,   "LOC_LOGD: " __VA_ARGS__);
-#define ALOGV(...) syslog(LOG_NOTICE,  "LOC_LOGV: " __VA_ARGS__);
-#define ALOGA(...) syslog(LOG_NOTICE,  "LOC_LOGA: " __VA_ARGS__);
-#else /* FEATURE_EXTERNAL_AP */
+#if defined(USE_CONSOLE_LOGGING)
+// Console logging
 #define TS_PRINTF(format, x...)                                  \
 {                                                                \
     struct timeval tv;                                           \
@@ -115,7 +107,18 @@
 #define ALOGI(format, x...) TS_PRINTF("I/%s (%d): " format , LOG_TAG, getpid(), ##x)
 #define ALOGD(format, x...) TS_PRINTF("D/%s (%d): " format , LOG_TAG, getpid(), ##x)
 #define ALOGV(format, x...) TS_PRINTF("V/%s (%d): " format , LOG_TAG, getpid(), ##x)
-#endif /* FEATURE_EXTERNAL_AP */
+
+#else
+// Syslog logging - default
+#include <syslog.h>
+#define ALOGE(format, x...) syslog(LOG_ERR,     "E/%s (%d): " format, LOG_TAG, getpid(), ##x);
+#define ALOGW(format, x...) syslog(LOG_WARNING, "W/%s (%d): " format, LOG_TAG, getpid(), ##x);
+#define ALOGI(format, x...) syslog(LOG_NOTICE,  "I/%s (%d): " format, LOG_TAG, getpid(), ##x);
+#define ALOGD(format, x...) syslog(LOG_DEBUG,   "D/%s (%d): " format, LOG_TAG, getpid(), ##x);
+#define ALOGV(format, x...) syslog(LOG_NOTICE,  "V/%s (%d): " format, LOG_TAG, getpid(), ##x);
+#define ALOGA(format, x...) syslog(LOG_NOTICE,  "A/%s (%d): " format, LOG_TAG, getpid(), ##x);
+
+#endif /* USE_CONSOLE_LOGGING */
 
 #endif /* #if defined (USE_ANDROID_LOGGING) || defined (ANDROID) */
 
