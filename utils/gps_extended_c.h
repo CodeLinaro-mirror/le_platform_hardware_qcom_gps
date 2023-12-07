@@ -2248,15 +2248,15 @@ typedef void (*LocAgpsOpenResultCb)(bool isSuccess, AGpsExtType agpsType, const 
 typedef void (*LocAgpsCloseResultCb)(bool isSuccess, AGpsExtType agpsType, void* userDataPtr);
 
 /* Shared resources of LocIpc */
-#define LOC_IPC_HAL                    "/dev/socket/location/socket_hal"
-#define LOC_IPC_XTRA                   "/dev/socket/location/xtra/socket_xtra"
-#define LOC_IPC_DGNSS                  "/dev/socket/location/dgnss/socket_dgnss"
+#define LOC_IPC_HAL                    "/run/location/socket_hal"
+#define LOC_IPC_XTRA                   "/run/location/xtra/socket_xtra"
+#define LOC_IPC_DGNSS                  "/run/location/dgnss/socket_dgnss"
 
-#define SOCKET_DIR_LOCATION            "/dev/socket/location/"
-#define SOCKET_DIR_EHUB                "/dev/socket/location/ehub/"
-#define SOCKET_TO_LOCATION_HAL_DAEMON  "/dev/socket/loc_client/hal_daemon"
+#define SOCKET_DIR_LOCATION            "/run/location/"
+#define SOCKET_DIR_EHUB                "/run/location/ehub/"
+#define SOCKET_TO_LOCATION_HAL_DAEMON  "/run/loc_client/hal_daemon"
 
-#define SOCKET_LOC_CLIENT_DIR          "/dev/socket/loc_client/"
+#define SOCKET_LOC_CLIENT_DIR          "/run/loc_client/"
 #define EAP_LOC_CLIENT_DIR             "/var/lib/location/extap_locclient/"
 
 #define LOC_CLIENT_NAME_PREFIX         "toclient"
