@@ -29,7 +29,7 @@
 /*
 Changes from Qualcomm Innovation Center are provided under the following license:
 
-Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the
@@ -103,9 +103,7 @@ extern "C" {
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdarg.h>
-#ifdef LOC_QCLINUX_TARGET_PROP
 #include <properties.h>
-#endif
 
 #define MAX_COMMAND_STR_LEN (255)
 #define BOOT_KPI_FILE "/sys/kernel/boot_kpi/kpi_values"
@@ -141,13 +139,13 @@ extern char *program_invocation_short_name;
 
 #define PROPERTY_VALUE_MAX 92
 
-#ifndef LOC_QCLINUX_TARGET_PROP
+#ifdef OFF_TARGET
 inline int property_get(const char* key, char* value, const char* default_value)
 {
     strlcpy(value, default_value, PROPERTY_VALUE_MAX - 1);
     return strlen(value);
 }
-#endif /* LOC_QCLINUX_TARGET_PROP */
+#endif /* OFF_TARGET */
 
 /*!
  * @brief Function for memory block copy
