@@ -29,7 +29,7 @@
 /*
 Changes from Qualcomm Innovation Center are provided under the following license:
 
-Copyright (c) 2022, 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+Copyright (c) 2022, 2023-2024 Qualcomm Innovation Center, Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the
@@ -174,9 +174,9 @@ void ContextBase::readConfig()
         mGps_conf.CP_MTLR_ES = 0;
         mGps_conf.SUPL_HOST[0] = 0;
         mGps_conf.SUPL_PORT = 0;
-        mGps_conf.CAPABILITIES = 0x7;
+        mGps_conf.CAPABILITIES = 0x17;
         /* LTE Positioning Profile configuration is disable by default*/
-        mGps_conf.LPP_PROFILE = 0;
+        mGps_conf.LPP_PROFILE = 2;
         /*By default no positioning protocol is selected on A-GLONASS system*/
         mGps_conf.A_GLONASS_POS_PROTOCOL_SELECT = 0;
         /*Use emergency PDN by default*/
@@ -186,7 +186,7 @@ void ContextBase::readConfig()
         /* By default no LPPe UP technology is enabled*/
         mGps_conf.LPPE_UP_TECHNOLOGY = 0;
         /* By default we use unknown modem type*/
-        mGps_conf.MODEM_TYPE = 2;
+        mGps_conf.MODEM_TYPE = 1;
 
         /*Defaults for sap.conf*/
         mSap_conf.GYRO_BIAS_RANDOM_WALK = 0;
