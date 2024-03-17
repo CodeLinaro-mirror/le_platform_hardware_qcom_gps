@@ -8122,7 +8122,9 @@ uint32_t GnssAdapter::configMerkleTreeCommand(const char * merkleTreeConfigBuffe
                 uint32_t sessionId, const char* merkleTreeBuf, int bufLen) :
                 LocMsg(), mAdapter(adapter), mApi(api), mSessionId(sessionId), mBufferLen(bufLen) {
             mMerkleTreeConfigBuffer = new char[bufLen+1];
-            strlcpy(mMerkleTreeConfigBuffer, merkleTreeBuf, bufLen+1);
+            if (mMerkleTreeConfigBuffer) {
+                  strlcpy(mMerkleTreeConfigBuffer, merkleTreeBuf, bufLen+1);
+            }
         }
         inline ~MsgConfigMerkleTreeParams() {
             if (mMerkleTreeConfigBuffer) {

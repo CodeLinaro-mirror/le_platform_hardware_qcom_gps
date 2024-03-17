@@ -29,7 +29,7 @@
 /*
 Changes from Qualcomm Innovation Center are provided under the following license:
 
-Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the
@@ -475,9 +475,9 @@ int32_t LocationAPIClientBase::locAPIGetBatchSize()
             {"BATCH_SIZE", &mBatchSize, nullptr, 'n'},
         };
         UTIL_READ_CONF(LOC_PATH_BATCHING_CONF, batching_conf_param_table);
-        if (mBatchSize < 0) {
+        if (mBatchSize <= 0) {
             // set mBatchSize to 0 if we got an illegal value from config file
-            mBatchSize = 0;
+            mBatchSize = 20;
         }
     }
     return mBatchSize;

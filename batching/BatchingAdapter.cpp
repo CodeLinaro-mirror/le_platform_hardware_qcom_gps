@@ -30,7 +30,7 @@
 /*
 Changes from Qualcomm Innovation Center are provided under the following license:
 
-Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+Copyright (c) 2022-2024 Qualcomm Innovation Center, Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the
@@ -108,9 +108,9 @@ BatchingAdapter::readConfigCommand()
             mAdapter(adapter) {}
         inline virtual void proc() const {
             uint32_t batchingTimeout = 0;
-            uint32_t batchingAccuracy = 0;
-            uint32_t batchSize = 0;
-            uint32_t tripBatchSize = 0;
+            uint32_t batchingAccuracy = 1;
+            uint32_t batchSize = 20;
+            uint32_t tripBatchSize = 600;
             static const loc_param_s_type batching_conf_param_table[] =
             {
                 {"BATCH_SIZE", &batchSize, NULL, 'n'},
