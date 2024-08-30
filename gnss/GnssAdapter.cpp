@@ -151,6 +151,42 @@ inline void GnssReportLoggerUtil::log(const GnssLatencyInfo& gnssLatencyMeasInfo
     }
 }
 
+class LocNvParams
+{
+public:
+
+    enum LocNvParamId {
+       LEVER_ARM_GNSS_TO_VRP = 0, // Blob for LeverArmParams
+       MAX_NUM_OF_LOC_NV_PARAMS,
+       NV_PARAM_E_SIZE   = 0x10000000      // force enum to be 32-bit
+    };
+
+    static const char* getParamName (LocNvParamId nvId);
+
+};
+
+
+const char* LocNvParamNameTable[] =
+{
+    "LEVER_ARM_GNSS_TO_VRP", // 0 LeverArmParams blob
+};
+
+const char* LocNvParams::getParamName(LocNvParamId nvId)
+{
+    int paramNameCnt = 0;
+    const char* paramName = NULL;
+
+    paramNameCnt = sizeof (LocNvParamNameTable)/ sizeof (char*);
+
+    if ((nvId < MAX_NUM_OF_LOC_NV_PARAMS) && (nvId < paramNameCnt)) {
+        paramName = LocNvParamNameTable[nvId];
+    } else {
+        LOC_LOGw("getParamName: name for nv item id %d not set", nvId);
+    }
+
+    return paramName;
+}
+
 GnssAdapter::GnssAdapter() :
     LocAdapterBase(0,
                    LocContext::getLocContext(LocContext::mLocationHalName),
@@ -208,6 +244,7 @@ GnssAdapter::GnssAdapter() :
     mPositionElapsedRealTimeCal(30000000),
     mAddressRequestCb(nullptr),
     mHmacConfig(HMAC_CONFIG_UNKNOWN),
+    mNvParamMgr(NvParamMgr::getInstance()),
     mNmeaReqEngTypeMask(LOC_REQ_ENGINE_FUSED_BIT),
     mAppHash(""),
     m3GppSourceMask(QDGNSS_3GPP_SOURCE_UNKNOWN),
@@ -257,10 +294,89 @@ GnssAdapter::GnssAdapter() :
     initEngHubProxyCommand();
     testLaunchQppeBringUp();
     mXtraObserver.init();
+    restoreConfigFromNvm();
     // at last step, let us inform adapater base that we are done
     // with initialization, e.g.: ready to process handleEngineUpEvent
     doneInit();
 
+}
+
+void GnssAdapter::restoreConfigFromNvm()
+{
+
+    LOC_LOGd("restoreConfigFromNvm");
+    struct MsgReadNvmData : public LocMsg {
+        GnssAdapter&       mAdapter;
+
+        inline MsgReadNvmData(GnssAdapter& adapter) :
+            LocMsg(),
+            mAdapter(adapter) {}
+        inline virtual void proc() const {
+            //Read GNSS VRP data
+            LeverArmConfigInfo configInfo = mAdapter.readVrpDataFromNvm();
+            LOC_LOGi("0x%x %f %f %f", configInfo.leverArmValidMask,
+                configInfo.gnssToVRP.forwardOffsetMeters,
+                configInfo.gnssToVRP.sidewaysOffsetMeters,
+                configInfo.gnssToVRP.upOffsetMeters);
+            if (configInfo.leverArmValidMask) {
+                if (true == mAdapter.mEngHubLoadSuccessful) {
+                    if (false == mAdapter.mEngHubProxy->configLeverArm(configInfo)) {
+                        LOC_LOGe("configLeverArm Failed");
+                    } else {
+                        LOC_LOGd("configLeverArm Success");
+                    }
+                }
+            }
+        }
+    };
+    sendMsg(new MsgReadNvmData(*this));
+}
+
+LeverArmConfigInfo GnssAdapter::readVrpDataFromNvm()
+{
+    //Retrieve those parameters from back up NV memory
+    LeverArmConfigInfo configInfo = {};
+
+    const char* paramName = NULL;
+    nv_param_err_code errorCode = NV_PARAM_ERR_NO_ERR;
+    unsigned int size = sizeof(LeverArmConfigInfo);
+    paramName = LocNvParams::getParamName(LocNvParams::LEVER_ARM_GNSS_TO_VRP);
+    unsigned char* leverArmBlob = reinterpret_cast<unsigned char*>(&configInfo);
+    if ((nullptr != leverArmBlob) && (nullptr != mNvParamMgr)) {
+        errorCode = mNvParamMgr->getBlobParam(paramName, leverArmBlob, size);
+        if (NV_PARAM_ERR_NO_ERR == errorCode) {
+            LeverArmConfigInfo* leverArmConfig =
+                  reinterpret_cast<LeverArmConfigInfo*>(leverArmBlob);
+            if (nullptr != leverArmConfig) {
+                configInfo = *leverArmConfig;
+            }
+        }
+    }
+    return configInfo;
+}
+
+bool GnssAdapter::storeVrpData2Nvm(const LeverArmConfigInfo& configInfo)
+{
+    bool retVal = false;
+    nv_param_err_code errorCode = NV_PARAM_ERR_NO_ERR;
+    LOC_LOGi("0x%x %f %f %f", configInfo.leverArmValidMask,
+            configInfo.gnssToVRP.forwardOffsetMeters,
+            configInfo.gnssToVRP.sidewaysOffsetMeters,
+            configInfo.gnssToVRP.upOffsetMeters);
+    if (configInfo.leverArmValidMask & LEVER_ARM_TYPE_GNSS_TO_VRP_BIT) {
+        const char* paramName = NULL;
+        nv_param_err_code errorCode = NV_PARAM_ERR_NO_ERR;
+        unsigned int size = sizeof(LeverArmConfigInfo);
+        if (nullptr != mNvParamMgr) {
+            paramName = LocNvParams::getParamName(LocNvParams::LEVER_ARM_GNSS_TO_VRP);
+            errorCode = mNvParamMgr->saveBlobParam(paramName,
+                    (const unsigned char*)&configInfo, size);
+        }
+    }
+    if (NV_PARAM_ERR_NO_ERR == errorCode) {
+        retVal = true;
+    }
+    return retVal;
 }
 
 void
@@ -510,6 +626,7 @@ void GnssAdapter::fillElapsedRealTime(const GpsLocationExtended& locationExtende
     if (!(out.location.flags & LOCATION_HAS_ELAPSED_REAL_TIME_BIT)) {
         out.location.elapsedRealTime = getBootTimeMilliSec() * 1000000;
         out.location.elapsedRealTimeUnc = mPositionElapsedRealTimeCal.getElapsedRealtimeUncNanos();
+        out.location.flags |= LOCATION_HAS_ELAPSED_REAL_TIME_BIT;
     }
 #endif //FEATURE_AUTOMOTIVE
 }
@@ -7532,6 +7649,8 @@ GnssAdapter::configLeverArmCommand(const LeverArmConfigInfo& configInfo) {
             mConfigInfo(configInfo) {}
         inline virtual void proc() const {
             mAdapter.configLeverArm(mSessionId, mConfigInfo);
+            //Save it to NVM
+            mAdapter.storeVrpData2Nvm(mConfigInfo);
         }
     };
 
@@ -7901,6 +8020,37 @@ uint32_t GnssAdapter::configOutputNmeaTypesCommand(GnssNmeaTypesMask enabledNmea
     return sessionId;
 }
 
+uint32_t GnssAdapter::gnssInjectMmfDataCommand(const GnssMapMatchedData& data) {
+
+    // generated session id will be none-zero
+    uint32_t sessionId = generateSessionId();
+    LOC_LOGd("session id %u", sessionId);
+
+    struct MsgInjectMmfData : public LocMsg {
+        GnssAdapter&       mAdapter;
+        uint32_t           mSessionId;
+        const GnssMapMatchedData& mMmfData;
+
+        inline MsgInjectMmfData(GnssAdapter& adapter,
+                                 uint32_t sessionId,
+                                 const GnssMapMatchedData& mmfData) :
+            LocMsg(),
+            mAdapter(adapter),
+            mSessionId(sessionId),
+            mMmfData(mmfData) {}
+        inline virtual void proc() const {
+            LocationError err = LOCATION_ERROR_NOT_SUPPORTED;
+            if (true == mAdapter.mEngHubProxy->gnssInjectMmfData(mMmfData)) {
+                err =  LOCATION_ERROR_SUCCESS;
+            }
+            mAdapter.reportResponse(err, mSessionId);
+        }
+    };
+
+    sendMsg(new MsgInjectMmfData(*this, sessionId, data));
+    return sessionId;
+
+}
 void GnssAdapter::powerIndicationInitCommand(const powerIndicationCb powerIndicationCallback) {
     LOC_LOGi("GnssAdapter::powerIndicationInitCommand");
 
@@ -8782,11 +8932,17 @@ void GnssAdapter::handleDisablePPENtrip() {
 }
 
 void GnssAdapter::checkUpdateDgnssNtrip(bool isLocationValid) {
-    LOC_LOGd("isInSession %d mDgnssState 0x%x isLocationValid %d isMlpEnabled %d",
-            isInSession(), mDgnssState, isLocationValid, isMlpEnabled());
-    //Enable edgnss -daemon when isInSession and isMlpEnabled.
-    //isMlpEnabled is true when RTK or edgnss feature is enabled.
-    if (isInSession() && isMlpEnabled()) {
+    LOC_LOGd("isInSession %d mDgnssState 0x%x isLocationValid %d "
+             "isMlpEnabled %d mSystemPowerState %d",
+            isInSession(), mDgnssState, isLocationValid, isMlpEnabled(), mSystemPowerState);
+    //1. Enable edgnss-daemon when isInSession and isMlpEnabled.
+    // isMlpEnabled is true when RTK or edgnss feature is enabled.
+    //2. Modem sometimes send PVT very closely right after power is suspended
+    // so need to check power is not in suspend or shutdown state
+    if (isInSession() && isMlpEnabled() &&
+            (POWER_STATE_SUSPEND != mSystemPowerState) &&
+            (POWER_STATE_DEEP_SLEEP_ENTRY != mSystemPowerState) &&
+            (POWER_STATE_SHUTDOWN != mSystemPowerState)) {
         uint64_t curBootTime = getBootTimeMilliSec();
         if (mDgnssState == (DGNSS_STATE_ENABLE_NTRIP_COMMAND | DGNSS_STATE_NO_NMEA_PENDING)) {
             mDgnssState |= DGNSS_STATE_NTRIP_SESSION_STARTED;
