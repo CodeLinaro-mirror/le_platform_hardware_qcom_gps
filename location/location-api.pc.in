@@ -5,6 +5,6 @@ includedir=@includedir@
 
 Name: location-api
 Description: Location API
-Version: @VERSION
+Version: @LT_VERSION@
 Libs: -L${libdir} -llocation_api
 Cflags: -I${includedir}/location-api

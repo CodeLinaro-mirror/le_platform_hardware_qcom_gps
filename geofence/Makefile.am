@@ -29,12 +29,12 @@ libgeofencing_la_SOURCES = $(c_sources)
 if USE_GLIB
 libgeofencing_la_CFLAGS  = -DUSE_GLIB @GLIB_CFLAGS@ $(AM_CFLAGS)
 libgeofencing_la_CPPFLAGS  = -DUSE_GLIB @GLIB_CFLAGS@ $(AM_CFLAGS) $(AM_CPPFLAGS)
-libgeofencing_la_LDFLAGS = -lstdc++ -Wl,-z,defs @GLIB_LIBS@ $(requiredlibs) -shared -version-info 1:0:0
+libgeofencing_la_LDFLAGS = -lstdc++ -Wl,-z,defs @GLIB_LIBS@ $(requiredlibs) -shared  -version-number @LT_VERSION_NUMBER@
 libgeofencing_la_LIBDADD = $(requiredlibs) -lstdc++ @GLIB_LIBS@
 else
 libgeofencing_la_CFLAGS  = $(AM_CFLAGS)
 libgeofencing_la_CPPFLAGS  = $(AM_CFLAGS) $(AM_CPPFLAGS)
-libgeofencing_la_LDFLAGS = -lstdc++ -Wl,-z,defs $(requiredlibs) -shared -version-info 1:0:0
+libgeofencing_la_LDFLAGS = -lstdc++ -Wl,-z,defs $(requiredlibs) -shared  -version-number @LT_VERSION_NUMBER@
 libgeofencing_la_LIBDADD = $(requiredlibs) -lstdc++
 endif
 

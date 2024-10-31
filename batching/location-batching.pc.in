@@ -5,6 +5,6 @@ includedir=@includedir@
 
 Name: location-batching
 Description: QTI GPS Batching
-Version: @VERSION
+Version: @LT_VERSION@
 Libs: -L${libdir} -lbatching
 Cflags: -I${includedir}/location-batching

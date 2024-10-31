@@ -5,6 +5,6 @@ includedir=@includedir@
 
 Name: qcom-gps-utils
 Description: QTI GPS Location utils
-Version: @VERSION
+Version: @LT_VERSION@
 Libs: -L${libdir} -lgps_utils
 Cflags: -I${includedir}/qcom-gps-utils

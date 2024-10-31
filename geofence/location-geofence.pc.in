@@ -5,6 +5,6 @@ includedir=@includedir@
 
 Name: location-geofence
 Description: QTI GPS Geofence
-Version: @VERSION
+Version: @LT_VERSION@
 Libs: -L${libdir} -lgeofencing
 Cflags: -I${includedir}/location-geofence
