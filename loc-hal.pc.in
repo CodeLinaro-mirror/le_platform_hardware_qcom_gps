@@ -5,6 +5,6 @@ includedir=@includedir@
 
 Name: loc-hal
 Description: QTI GPS Loc HAL
-Version: @VERSION
+Version: @LT_VERSION@
 Libs: -L${libdir} -lgnss
 Cflags: -I${includedir} -I${includedir}/utils -I${includedir}/core -I${includedir}/loc-hal
